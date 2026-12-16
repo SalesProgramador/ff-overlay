@@ -1,4 +1,4 @@
-﻿name: Build FF-Overlay APK
+name: Build FF-Overlay APK
 
 on:
   push:
@@ -24,6 +24,11 @@ jobs:
           packages: 'platforms;android-34'
           build-tools: 34.0.0
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
       - name: Download TFLite model
         run: |
           curl -L -o /tmp/model.zip "https://storage.googleapis.com/download.tensorflow.org/models/tflite/coco_ssd_mobilenet_v1_0.75_quant_2018_06_29.zip"
@@ -32,14 +37,12 @@ jobs:
           cp /tmp/model/detect.tflite app/src/main/assets/
           cp /tmp/model/labelmap.txt app/src/main/assets/
 
-      - name: Make gradlew executable
-        run: chmod +x gradlew || true
-
       - name: Build debug APK
-        run: ./gradlew assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FF-Overlay-apk
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
